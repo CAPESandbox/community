@@ -15,56 +15,107 @@
 
 from lib.cuckoo.common.abstracts import Signature
 
+from modules.signatures.utils import re
+
 
 class CookiesStealer(Signature):
     name = "infostealer_cookies"
-    description = "Touches a file containing cookies, possibly for information gathering"
+    description = "Accesses a browser cookie store, possibly for information gathering"
     severity = 3
-    categories = ["infostealer"]
+    categories = ["infostealer", "credential_access"]
     authors = ["bartblaze"]
-    minimum = "0.5"
-    evented = True
-    ttps = ["T1539"]  # MITRE v6,7,8
-
-    filter_apinames = set(["NtQueryAttributesFile"])
+    minimum = "1.2"
+    ttps = ["T1539"]
 
     def __init__(self, *args, **kwargs):
         Signature.__init__(self, *args, **kwargs)
-        self.data = []
-        self.indicators = (
-            r".*\\Chromium\\User Data\\.*\\Cookies$",
-            r".*\\Google\\Chrome\\User Data\\.*\\Cookies$",
-            r".*\\Microsoft\\Windows\\INetCookies$",
-            r".*\\Packages\\.*\\AC\\.*\\MicrosoftEdge\\Cookies$",
-            r".*\\UCBrowser\\User Data_i18n\\.*\\Cookies.9$",
-            r".*\\Yandex\\YandexBrowser\\User Data\\.*\\Cookies$",
-            r".*\\Apple Computer\\Safari\\Cookies\\Cookies.binarycookies$",
-            r".*\\Microsoft\\Windows\\Cookies$",
-            r".*\\Mozilla\\Firefox\\Profiles\\.*\\cookies.sqlite$",
-            r".*\\Opera Software\\Opera Stable\\Cookies$",
-            r".*\\Brave-Browser\\User Data\\.*\\Cookies$",
-        )
-        self.safe_indicators = [
+
+        self.safe_indicators = (
+            "arc.exe",
+            "brave.exe",
+            "centbrowser.exe",
             "chrome.exe",
-            "firefox.exe",
-            "opera.exe",
+            "chromium.exe",
+            "dragon.exe",
+            "iridium.exe",
             "msedge.exe",
+            "opera.exe",
+            "opera_gx.exe",
+            "slimjet.exe",
+            "thorium.exe",
+            "vivaldi.exe",
+            "yandex.exe",
+            "firefox.exe",
+            "librewolf.exe",
+            "palemoon.exe",
+            "waterfox.exe",
             "acrobat.exe",
             "excel.exe",
             "winword.exe",
-        ]
+            "iexplore.exe",
+        )
 
-    def on_call(self, call, process):
-        pname = process["process_name"].lower()
-        if pname in self.safe_indicators:
+    def run(self):
+        target = self.results.get("target", {}).get("file", {})
+        target_name = target.get("name", "").lower()
+
+        if target_name in self.safe_indicators:
             return False
-        else:
-            for indicator in self.indicators:
-                match = self.check_argument_call(
-                    call, pattern=indicator, api="NtQueryAttributesFile", category="filesystem", regex=True
-                )
-                if match:
-                    self.add_match(process, "file", match)
 
-    def on_complete(self):
-        return self.has_matches()
+        indicators = (
+            # Google Chrome and Chromium
+            r".*\\Chromium\\User Data\\.*\\Cookies$",
+            r".*\\Google\\Chrome\\User Data\\.*\\Cookies$",
+            r".*\\Google\\Chrome Beta\\User Data\\.*\\Cookies$",
+            r".*\\Google\\Chrome Dev\\User Data\\.*\\Cookies$",
+            r".*\\Google\\Chrome SxS\\User Data\\.*\\Cookies$",
+
+            # MS Edge
+            r".*\\Microsoft\\Edge\\User Data\\.*\\Cookies$",
+            r".*\\Microsoft\\Edge Beta\\User Data\\.*\\Cookies$",
+            r".*\\Microsoft\\Edge Dev\\User Data\\.*\\Cookies$",
+            r".*\\Microsoft\\Edge SxS\\User Data\\.*\\Cookies$",
+            r".*\\Packages\\.*MicrosoftEdge.*\\AC\\.*\\Cookies$",
+
+            # Mozilla Firefox et al
+            r".*\\Mozilla\\Firefox\\Profiles\\.*\\cookies\.sqlite$",
+            r".*\\Waterfox\\Profiles\\.*\\cookies\.sqlite$",
+            r".*\\LibreWolf\\Profiles\\.*\\cookies\.sqlite$",
+            r".*\\Pale Moon\\Profiles\\.*\\cookies\.sqlite$",
+
+            # Brave
+            r".*\\Brave-Browser\\User Data\\.*\\Cookies$",
+            r".*\\Brave-Browser-Beta\\User Data\\.*\\Cookies$",
+            r".*\\Brave-Browser-Nightly\\User Data\\.*\\Cookies$",
+
+            # Opera
+            r".*\\Opera Software\\Opera Stable\\Cookies$",
+            r".*\\Opera Software\\Opera GX Stable\\Cookies$",
+            r".*\\Opera Software\\Opera Beta\\Cookies$",
+            r".*\\Opera Software\\Opera Developer\\Cookies$",
+
+            # Other Chromium-derived browsers
+            r".*\\Vivaldi\\User Data\\.*\\Cookies$",
+            r".*\\Arc\\User Data\\.*\\Cookies$",
+            r".*\\Thorium\\User Data\\.*\\Cookies$",
+            r".*\\Iridium\\User Data\\.*\\Cookies$",
+            r".*\\CentBrowser\\User Data\\.*\\Cookies$",
+            r".*\\Slimjet\\User Data\\.*\\Cookies$",
+            r".*\\Comodo\\Dragon\\User Data\\.*\\Cookies$",
+            r".*\\Yandex\\YandexBrowser\\User Data\\.*\\Cookies$",
+            r".*\\UCBrowser\\User Data_i18n\\.*\\Cookies(?:\.\d+)?$",
+
+            # Safari and legacy Windows / Internet Explorer stores
+            r".*\\Apple Computer\\Safari\\Cookies\\Cookies\.binarycookies$",
+            r".*\\Microsoft\\Windows\\INetCookies$",
+            r".*\\Microsoft\\Windows\\Cookies$",
+        )
+
+        pattern = r"(?i)(%s)" % "|".join(indicators)
+        matches = self.check_file(pattern=pattern, regex=True, all=True)
+
+        if matches:
+            self.data.extend([{"file": match} for match in matches])
+
+        return bool(matches)
+
