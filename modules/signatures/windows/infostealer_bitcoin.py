@@ -7,10 +7,10 @@ from lib.cuckoo.common.abstracts import Signature
 
 class BitcoinWallet(Signature):
     name = "infostealer_bitcoin"
-    description = "Attempts to access Bitcoin/ALTCoin wallets"
+    description = "Attempts to access Bitcoin/ALTCoin/StableCoin wallets"
     severity = 3
     categories = ["infostealer"]
-    authors = ["Kevin Ross", "Optiv"]
+    authors = ["bartblaze", "Kevin Ross", "Optiv"]
     minimum = "1.2"
     ttps = ["T1005"]  # MITRE v6,7,8
     mbcs = ["OB0003", "B0028", "B0028.001"]
@@ -53,6 +53,28 @@ class BitcoinWallet(Signature):
             r".*\\Luckycoin\\.*",
             r".*\\Craftcoin\\.*",
             r".*\\Junkcoin\\.*",
+            r".*\\Armory\\.*",
+            r".*\\Atomic\\.*",
+            r".*\\Bitcoin Cash\\.*",
+            r".*\\Bitcore\\.*",
+            r".*\\Coinomi\\.*",
+            r".*\\Copay\\.*",
+            r".*\\Daedalus\\.*",
+            r".*\\Dash\\.*",
+            r".*\\Dogecoin\\.*",
+            r".*\\Ethereum\\.*",
+            r".*\\Exodus\\.*",
+            r".*\\Guarda\\.*",
+            r".*\\Jaxx\\.*",
+            r".*\\Kryptex\\.*",
+            r".*\\Ledger Live\\.*",
+            r".*\\Monero\\.*",
+            r".*\\Ravencoin\\.*",
+            r".*\\Sparrow\\.*",
+            r".*\\Trezor\\.*",
+            r".*\\Trezor Suite\\.*",
+            r".*\\WasabiWallet\\.*",
+            r".*\\Zcash\\.*",
         )
         found_match = False
 
@@ -65,3 +87,4 @@ class BitcoinWallet(Signature):
                 self.weight += len(file_matches)
 
         return found_match
+
