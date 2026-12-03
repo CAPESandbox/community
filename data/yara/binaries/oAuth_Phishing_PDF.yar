@@ -4,7 +4,7 @@ rule oAuth_Phishing_PDF
         description = "Identifies potential phishing PDFs that target oAuth."
         author = "@bartblaze"
         date = "2022-01-01"
-        tlp = "Clear"
+        tlp = "CLEAR"
         reference = "https://twitter.com/ffforward/status/1484127442679836676"
 
     strings:

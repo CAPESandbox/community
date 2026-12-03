@@ -319,62 +319,127 @@ class TransientKernelDriver(Signature):
     description = "Installs a kernel driver and deletes it within the same run, indicative of BYOVD to bypass EDR or provide disk access for wipers and then removing forensic traces of the driver"
     severity = 3
     confidence = 80
-    categories = ["wiper", "bootkit", "byovd"]
-    authors = ["Kevin Ross"]
+    categories = ["wiper", "bootkit", "byovd", "driver", "rootkit"]
+    authors = ["Kevin Ross", "bartblaze"]
     minimum = "1.3"
     evented = True
-    ttps = ["T1485", "T1014", "T1543.003"]
+    ttps = ["T1485", "T1014", "T1543.003", "T1547.006"]
     mbcs = ["OB0010", "E1485"]
 
-    filter_apinames = set(["CreateServiceW", "StartServiceW", "DeleteService", "ControlService", "NtUnloadDriver"])
+    filter_apinames = set(
+        [
+            "CreateServiceA",
+            "CreateServiceW",
+            "StartServiceA",
+            "StartServiceW",
+            "DeleteService",
+            "ControlService",
+            "NtUnloadDriver",
+        ]
+    )
 
     def __init__(self, *args, **kwargs):
         Signature.__init__(self, *args, **kwargs)
         # SERVICE_KERNEL_DRIVER = 0x1, SERVICE_FILE_SYSTEM_DRIVER = 0x2
-        self.driver_service_types = {"0x00000001", "0x00000002", "1", "2"}
+        self.driver_service_types = {
+            "0x00000001",
+            "0x00000002",
+            "1",
+            "2",
+            "SERVICE_KERNEL_DRIVER",
+            "SERVICE_FILE_SYSTEM_DRIVER",
+        }
+        # SERVICE_CONTROL_STOP = 0x1
+        self.driver_stop_controls = {
+            "0x00000001",
+            "1",
+            "SERVICE_CONTROL_STOP",
+        }
         self.installed_drivers = {}  # {service_name: binary_path}
         self.started_drivers = set()
+        self.stopped_drivers = set()
         self.deleted_drivers = set()
+        self.unloaded_drivers = set()
+
+    @staticmethod
+    def _service_name(value):
+        if not value:
+            return ""
+
+        value = value.lower()
+
+        # NtUnloadDriver normally receives a registry path such as:
+        # \Registry\Machine\System\CurrentControlSet\Services\DriverName
+        if "\\" in value:
+            value = value.rstrip("\\").split("\\")[-1]
+
+        return value
 
     def on_call(self, call, process):
-        if call["api"] == "CreateServiceW" and call["status"]:
-            svc_type = self.get_argument(call, "ServiceType") or ""
-            if svc_type in self.driver_service_types:
-                svc_name = (self.get_argument(call, "ServiceName") or "").lower()
-                binary = self.get_argument(call, "BinaryPathName") or ""
-                if svc_name:
-                    self.installed_drivers[svc_name] = binary
+        if not call["status"]:
+            return None
 
-        elif call["api"] == "StartServiceW" and call["status"]:
-            svc_name = (self.get_argument(call, "ServiceName") or "").lower()
+        if call["api"] in ("CreateServiceA", "CreateServiceW"):
+            svc_type = str(self.get_argument(call, "ServiceType") or "")
+            svc_name = self._service_name(self.get_argument(call, "ServiceName"))
+            binary = self.get_argument(call, "BinaryPathName") or ""
+
+            if svc_type in self.driver_service_types and svc_name:
+                self.installed_drivers[svc_name] = binary
+
+        elif call["api"] in ("StartServiceA", "StartServiceW"):
+            svc_name = self._service_name(self.get_argument(call, "ServiceName"))
             if svc_name in self.installed_drivers:
                 self.started_drivers.add(svc_name)
 
-        elif call["api"] in ("DeleteService", "NtUnloadDriver"):
-            svc_name = (
-                self.get_argument(call, "ServiceName")
-                or self.get_argument(call, "lpDriverName")
-                or self.get_argument(call, "DriverServiceName")
+        elif call["api"] == "ControlService":
+            svc_name = self._service_name(self.get_argument(call, "ServiceName"))
+            control = str(
+                self.get_argument(call, "Control")
+                or self.get_argument(call, "ControlCode")
+                or self.get_argument(call, "dwControl")
                 or ""
-            ).lower()
-            if "\\" in svc_name:
-                svc_name = svc_name.split("\\")[-1]
+            )
+
+            if svc_name in self.installed_drivers and control in self.driver_stop_controls:
+                self.stopped_drivers.add(svc_name)
+                if self.pid:
+                    self.mark_call()
+
+        elif call["api"] == "DeleteService":
+            svc_name = self._service_name(self.get_argument(call, "ServiceName"))
             if svc_name in self.installed_drivers:
                 self.deleted_drivers.add(svc_name)
-                self.mark_call()
+                if self.pid:
+                    self.mark_call()
+
+        elif call["api"] == "NtUnloadDriver":
+            svc_name = self._service_name(
+                self.get_argument(call, "DriverServiceName")
+                or self.get_argument(call, "lpDriverName")
+            )
+            if svc_name in self.installed_drivers:
+                self.unloaded_drivers.add(svc_name)
+                if self.pid:
+                    self.mark_call()
 
     def on_complete(self):
-        transient = self.deleted_drivers.intersection(self.installed_drivers)
+        transient = self.installed_drivers.keys() & (self.deleted_drivers | self.unloaded_drivers)
         if not transient:
             return False
+
         for svc in transient:
             self.data.append(
                 {
                     "driver_service": svc,
                     "binary_path": self.installed_drivers[svc],
                     "was_started": svc in self.started_drivers,
+                    "was_stopped": svc in self.stopped_drivers,
+                    "was_deleted": svc in self.deleted_drivers,
+                    "was_unloaded": svc in self.unloaded_drivers,
                 }
             )
+
         return True
 
 

@@ -4,7 +4,7 @@ meta:
 	description = "Identifies tricks often seen in malicious scripts such as moving the window off-screen or resizing it to zero."
 	author = "@bartblaze"
 	date = "2020-12"
-	tlp = "White"
+	tlp = "CLEAR"
 
 strings:
 	$s1 = "window.moveTo -" ascii wide nocase

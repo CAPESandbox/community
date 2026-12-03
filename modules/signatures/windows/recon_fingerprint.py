@@ -20,9 +20,9 @@ class Fingerprint(Signature):
     name = "recon_fingerprint"
     description = "Collects information to fingerprint the system"
     severity = 3
-    confidence = 75
+    confidence = 90
     categories = ["discovery"]
-    authors = ["nex", "Optiv"]
+    authors = ["nex", "Optiv", "bartblaze"]
     minimum = "1.2"
     ttps = ["T1012", "T1082"]  # MITRE v6,7,8
     mbcs = ["OB0007", "E1082"]
@@ -35,6 +35,13 @@ class Fingerprint(Signature):
             r".*\\Microsoft\\Internet Explorer\\Registration\\ProductId$",
             r".*\\Microsoft\\Cryptography\\MachineGuid$",
             r".*\\HARDWARE\\DESCRIPTION\\System\\SystemBIOSDate$",
+            r".*\\Microsoft\\Windows NT\\CurrentVersion\\InstallDate$",
+            r".*\\Microsoft\\Windows NT\\CurrentVersion\\BuildLabEx$",
+            r".*\\Microsoft\\Windows NT\\CurrentVersion\\EditionID$",
+            r".*\\Microsoft\\Windows NT\\CurrentVersion\\InstallationType$",
+            r".*\\Microsoft\\Windows NT\\CurrentVersion\\ProductName$",
+            r".*\\Microsoft\\Windows NT\\CurrentVersion\\RegisteredOrganization$",
+            r".*\\Microsoft\\Windows NT\\CurrentVersion\\RegisteredOwner$",
         )
 
         for indicator in indicators:

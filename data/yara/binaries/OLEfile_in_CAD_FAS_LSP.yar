@@ -5,7 +5,7 @@ meta:
 	author = "@bartblaze"
 	date = "2019-12"
 	reference = "https://blog.didierstevens.com/2019/12/16/analyzing-dwg-files-with-vba-macros/"
-	tlp = "White"
+	tlp = "CLEAR"
 
 strings:
 	$acad = {41 43 31} //AC1 (old format follows with 0x2E, new with 0x30)

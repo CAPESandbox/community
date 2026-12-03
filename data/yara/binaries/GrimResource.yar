@@ -3,7 +3,7 @@ rule GrimResource
     meta:
         description = "Identifies GrimResource and potential derivatives or variants."
         author = "@bartblaze"
-        tlp = "Clear"
+        tlp = "CLEAR"
         reference = "https://www.elastic.co/security-labs/grimresource"
 
     strings:

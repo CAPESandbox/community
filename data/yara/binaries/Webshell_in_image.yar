@@ -4,7 +4,7 @@ meta:
 	description = "Identifies a webshell or backdoor in image files."
 	author = "@bartblaze"
 	date = "2020-01"
-	tlp = "White"
+	tlp = "CLEAR"
 
 strings:
 	$gif = {47 49 46 38 3? 61}

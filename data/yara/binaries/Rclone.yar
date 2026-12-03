@@ -6,7 +6,7 @@ rule Rclone
     meta:
         description = "Identifies Rclone, sometimes used by attackers to exfiltrate data."
         author = "@bartblaze"
-        tlp = "Clear"
+        tlp = "CLEAR"
         reference = "https://rclone.org/"
 
     strings:
