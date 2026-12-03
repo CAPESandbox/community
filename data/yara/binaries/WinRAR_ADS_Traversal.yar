@@ -4,7 +4,7 @@ rule WinRAR_ADS_Traversal
       description = "Identifies potential ADS traversal in RAR archives."
     	author = "@bartblaze"
     	date = "2025-08"
-    	tlp = "White"
+    	tlp = "CLEAR"
 
     strings:
         $rar= { 52 61 72 21 }

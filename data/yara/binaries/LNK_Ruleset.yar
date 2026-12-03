@@ -4,7 +4,7 @@ meta:
 	description = "Private rule identifying shortcut (LNK) files. To be used in conjunction with the other LNK rules below."
 	author = "@bartblaze"
 	date = "2020-01"
-	tlp = "White"
+	tlp = "CLEAR"
 strings:
 	$lnk = { 4C 00 00 00 01 14 02 00 }
 condition:
@@ -17,7 +17,7 @@ meta:
 	description = "Identifies PowerShell artefacts in shortcut (LNK) files."
 	author = "@bartblaze"
 	date = "2020-01"
-	tlp = "White"
+	tlp = "CLEAR"
 strings:
 	$ = ".ps1" ascii wide nocase
 	$ = "powershell" ascii wide nocase
@@ -42,7 +42,7 @@ meta:
 	description = "Identifies scripting artefacts in shortcut (LNK) files."
 	author = "@bartblaze"
 	date = "2020-01"
-	tlp = "White"
+	tlp = "CLEAR"
 strings:
 	$ = "javascript" ascii wide nocase
 	$ = "jscript" ascii wide nocase
@@ -70,7 +70,7 @@ meta:
 	description = "Identifies archive (compressed) files in shortcut (LNK) files."
 	author = "@bartblaze"
 	date = "2020-01"
-	tlp = "White"
+	tlp = "CLEAR"
 strings:
 	$ = ".7z" ascii wide nocase
 	$ = ".zip" ascii wide nocase
@@ -95,7 +95,7 @@ meta:
 	description = "Identifies execution artefacts in shortcut (LNK) files."
 	author = "@bartblaze"
 	date = "2020-01"
-	tlp = "White"
+	tlp = "CLEAR"
 strings:
 	$ = "cmd.exe" ascii wide nocase
 	$ = "/c echo" ascii wide nocase
@@ -117,7 +117,7 @@ meta:
 	description = "Identifies compilation artefacts in shortcut (LNK) files."
 	author = "@bartblaze"
 	date = "2020-01"
-	tlp = "White"
+	tlp = "CLEAR"
 strings:
 	$ = "vbc.exe" ascii wide nocase
 	$ = "csc.exe" ascii wide nocase
@@ -131,7 +131,7 @@ meta:
 	description = "Identifies download artefacts in shortcut (LNK) files."
 	author = "@bartblaze"
 	date = "2020-01"
-	tlp = "White"
+	tlp = "CLEAR"
 strings:
 	$ = "bitsadmin" ascii wide nocase
 	$ = "certutil" ascii wide nocase
@@ -149,7 +149,7 @@ meta:
 	description = "Identifies Adobe Acrobat artefacts in shortcut (LNK) files."
 	author = "@bartblaze"
 	date = "2020-01"
-	tlp = "White"
+	tlp = "CLEAR"
 strings:
 	$ = ".pdf" ascii wide nocase
 	$ = "%PDF" ascii wide nocase
@@ -163,7 +163,7 @@ meta:
 	description = "Identifies Adobe Flash artefacts in shortcut (LNK) files."
 	author = "@bartblaze"
 	date = "2020-01"
-	tlp = "White"
+	tlp = "CLEAR"
 strings:
 	$ = ".swf" ascii wide nocase
 	$ = ".fws" ascii wide nocase
@@ -177,7 +177,7 @@ meta:
 	description = "Identifies SMB (share) artefacts in shortcut (LNK) files."
 	author = "@bartblaze"
 	date = "2020-01"
-	tlp = "White"
+	tlp = "CLEAR"
 strings:
 	$ = "\\c$\\" ascii wide nocase
 condition:
@@ -190,7 +190,7 @@ meta:
 	description = "Identifies shortcut (LNK) file larger than 100KB. Most goodware LNK files are smaller than 100KB."
 	author = "@bartblaze"
 	date = "2020-01"
-	tlp = "White"
+	tlp = "CLEAR"
 condition:
 	isLNK and filesize > 100KB
 }
@@ -202,7 +202,7 @@ meta:
 	description = "Identifies shortcut (LNK) file with equal or higher entropy than 6.5. Most goodware LNK files have a low entropy, lower than 6."
 	author = "@bartblaze"
 	date = "2020-01"
-	tlp = "White"
+	tlp = "CLEAR"
 condition:
 	isLNK and math.entropy(0, filesize) >= 6.5
 }
@@ -213,7 +213,7 @@ meta:
 	description = "Identifies CDN (Content Delivery Network) domain in shortcut (LNK) file."
 	author = "@bartblaze"
 	date = "2020-03"
-	tlp = "White"
+	tlp = "CLEAR"
 strings:
 	$ = "cdn." ascii wide nocase //May FP
 	$ = "githubusercontent" ascii wide nocase
@@ -233,7 +233,7 @@ meta:
 	description = "Identifies WebDAV in shortcut (LNK) file."
 	author = "@bartblaze"
 	date = "2025-11"
-	tlp = "White"
+	tlp = "CLEAR"
 
 strings:
     $ = "\\DavWWWRoot\\" ascii wide nocase
@@ -243,4 +243,22 @@ condition:
     isLNK and any of them
 }
 
-
+rule Encryption_in_LNK
+{
+meta:
+	description = "Identifies encryption artefacts in shortcut (LNK) file, likely decrypts embedded data."
+	author = "@bartblaze"
+	date = "2026-12"
+	tlp = "CLEAR"
+    
+strings:
+	$ = "RijndaelManaged()"
+	$ = "rijndael.Mode"
+	$ = "rijndael.Padding"
+	$ = "rijndael.KeySize"
+	$ = "rijndael.BlockSize"
+	$ = "rijndael.IV"
+	$ = "rijndael.Key"
+condition:
+	isLNK and any of them
+}

@@ -4,7 +4,7 @@ rule AutoIT_Compiled
         description = "Identifies compiled AutoIT script (as EXE)."
     	author = "@bartblaze"
     	date = "2020-09"
-    	tlp = "White"
+    	tlp = "CLEAR"
     strings:
         $ = "#OnAutoItStartRegister" ascii wide
         $ = "#pragma compile" ascii wide
@@ -24,7 +24,7 @@ rule AutoIT_Script
     meta:
     	author = "@bartblaze"
     	date = "2020-09"
-    	tlp = "White"
+    	tlp = "CLEAR"
         description = "Identifies AutoIT script."
     strings:
         $ = "#OnAutoItStartRegister" ascii wide
