@@ -66,7 +66,6 @@ class EtherHidingSmartContractCall(Signature):
                     or '"eth_getstorageat"' in buffer_lower
                     or '"eth_getcode"' in buffer_lower
                 ):
-
                     proc_name = process.get("process_name", "unknown")
 
                     # Truncate buffer to prevent massive strings blowing up the UI

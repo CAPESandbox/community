@@ -18,15 +18,14 @@ import re
 from lib.cuckoo.common.abstracts import Signature
 
 
-class CryptominingCommand(Signature):
-    name = "cryptomining_command"
+class CryptominingStratumCommand(Signature):
+    name = "cryptomining_stratum_command"
     description = "A cryptomining command was executed"
     severity = 3
     confidence = 90
     categories = ["cryptomining", "command"]
     authors = ["bartblaze", "Kevin Ross", "Cuckoo Technologies"]
     minimum = "1.3"
-    evented = True
     ttps = ["T1496"]  # MITRE v6,7,8
     mbcs = ["OB0008", "B0018", "B0018.002"]
     references = [
@@ -41,9 +40,8 @@ class CryptominingCommand(Signature):
         monero_base58 = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz"
 
         extended_xmr_address_re = re.compile(
-            r"(?:^|\s)(?:-u|--user|--wallet)(?:=|\s+)"
+            r"(?i:(?:^|\s)(?:-u|--user|--wallet)(?:=|\s+))"
             r"(?:[48][%s]{94}|4[%s]{105})" % (monero_base58, monero_base58),
-            re.I,
         )
 
         extended_stratum_re = re.compile(
@@ -57,10 +55,10 @@ class CryptominingCommand(Signature):
         )
 
         miner_re = re.compile(
-            r"(?:xmrig-proxy|xmrig|xmr-stak-rx|xmr-stak|"
+            r"\b(?:xmrig-proxy|xmrig|xmr-stak-rx|xmr-stak|"
             r"cpuminer|minerd|ccminer|nbminer|lolminer|"
             r"t-rex-miner|t-rex|phoenixminer|teamredminer|"
-            r"gminer|nanominer|excavator|rigel|bzminer)",
+            r"gminer|nanominer|excavator|rigel|bzminer)\b",
             re.I,
         )
 
