@@ -14,7 +14,7 @@ from lib.cuckoo.common.abstracts import Signature
 
 
 class NetworkARTEXUserAgent(Signature):
-    name = "artex_useragent"
+    name = "network_artex_useragent"
     description = "ARTEX user-agent, indicates use of an agentic framework"
     severity = 3
     categories = ["network"]
@@ -46,9 +46,8 @@ class NetworkARTEXUserAgent(Signature):
             "mozilla/5.0 artex",
             "scopeweaver",
             "spa-api-recon",
-            "Mozilla/5.0 (spa-api-recon)",
-            "Mozilla/5.0 (spa-api-recon spider)",
-
+            "mozilla/5.0 (spa-api-recon)",
+            "mozilla/5.0 (spa-api-recon spider)",
         ]
 
     def on_call(self, call, process):

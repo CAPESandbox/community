@@ -1083,20 +1083,31 @@ class NetworkCnCHTTPSLLMAPI(Signature):
     def on_call(self, call, process):
         buff = self.get_argument(call, "Buffer")
         if buff:
+            buff_lower = buff.lower()
             for domain in self.domains:
-                host_header = "Host: " + domain
-                if host_header in buff:
+                host_header = f"host: {domain}"
+                if (
+                    f"{host_header}\r" in buff_lower
+                    or f"{host_header}\n" in buff_lower
+                    or f"{host_header}:" in buff_lower
+                    or buff_lower.endswith(host_header)
+                ):
                     self.data.append({"http_request": buff})
                     if self.pid:
                         self.mark_call()
+                    break
 
         elif call["api"] in ("InternetOpenUrlA", "InternetOpenUrlW"):
             url = self.get_argument(call, "URL")
-            for domain in self.domains:
-                if url.startswith("https://" + domain):
-                    self.urls.append(url)
-                    if self.pid:
-                        self.mark_call()
+            if url:
+                url_lower = url.lower()
+                for domain in self.domains:
+                    prefix = f"https://{domain}"
+                    if url_lower == prefix or url_lower.startswith((f"{prefix}/", f"{prefix}:", f"{prefix}?")):
+                        self.urls.append(url)
+                        if self.pid:
+                            self.mark_call()
+                        break
 
     def on_complete(self):
         for url in list(set(self.urls)):
@@ -1151,5 +1162,5 @@ class NetworkCnCHTTPSARTEXMarker(Signature):
 
                     return True
 
-        return False
+        return None
         

@@ -769,11 +769,10 @@ class NetworkDNSLLMAPI(Signature):
     categories = ["network", "dns"]
     authors = ["bartblaze"]
     minimum = "1.3"
-    evented = True
     ttps = ["T1071"]
 
     def run(self):
-        domain_indictors = [
+        domain_indicators = [
             r"^api\.anthropic\.com$",
             r"^api\.cerebras\.ai$",
             r"^api\.cohere\.com$",
@@ -791,10 +790,10 @@ class NetworkDNSLLMAPI(Signature):
             r"^open\.bigmodel\.cn$",
         ]
 
-        for indicator in domain_indictors:
-            if self.check_domain(pattern=indicator, regex=True):
-                self.data.append({"domain": indicator})
-                return True
+        for indicator in domain_indicators:
+            match = self.check_domain(pattern=indicator, regex=True)
+            if match:
+                self.data.append({"domain": match})
 
-        return False
+        return bool(self.data)
         
