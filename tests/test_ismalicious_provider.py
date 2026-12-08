@@ -22,6 +22,12 @@ class IsMaliciousTests(unittest.TestCase):
         self.assertEqual(result.status, "ok")
         self.assertEqual(result.matches[0].confidence_level, None)
 
+    def test_null_or_non_list_reasons(self):
+        for bad_reasons in (None, "not-a-list", 42):
+            result = self.check({"malicious": True, "evidence": {"verdict": "malicious", "reasons": bad_reasons}})
+            self.assertEqual(result.status, "ok")
+            self.assertEqual(result.matches[0].threat_type_desc, "")
+
     def test_risk_is_not_confidence(self):
         result = self.check({"malicious": True, "riskScore": {"score": 99}, "confidence": {"score": 62}})
         self.assertEqual(result.matches[0].confidence_level, 62)

@@ -118,6 +118,8 @@ class IsMaliciousProvider(IndicatorProvider):
         trust = payload.get("dataTrust") or {}
         if not isinstance(trust, dict):
             trust = {}
+        raw_reasons = evidence.get("reasons")
+        reasons = raw_reasons[:5] if isinstance(raw_reasons, list) else []
         match = IntelMatch(
             source=self.name,
             indicator=indicator,
@@ -126,7 +128,7 @@ class IsMaliciousProvider(IndicatorProvider):
             ioc_type=indicator_type,
             indicator_url="https://ismalicious.com/report?query=" + quote(indicator, safe=""),
             threat_type="malicious",
-            threat_type_desc="; ".join(str(reason) for reason in evidence.get("reasons", [])[:5]),
+            threat_type_desc="; ".join(str(reason) for reason in reasons),
             confidence_level=score,
             first_seen=trust.get("firstSeen"),
             last_seen=trust.get("lastSeen"),
