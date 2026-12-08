@@ -15,8 +15,6 @@
 
 from lib.cuckoo.common.abstracts import Signature
 
-from modules.signatures.utils import re
-
 
 class AccessesAIAgentConfig(Signature):
     name = "accesses_ai_agent_config"

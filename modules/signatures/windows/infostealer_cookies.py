@@ -25,12 +25,24 @@ class CookiesStealer(Signature):
     categories = ["infostealer", "credential_access"]
     authors = ["bartblaze"]
     minimum = "1.2"
+    evented = True
     ttps = ["T1539"]
+
+    filter_apinames = {
+        "NtQueryAttributesFile",
+        "NtOpenFile",
+        "NtCreateFile",
+        "NtReadFile",
+        "CopyFileA",
+        "CopyFileW",
+        "CopyFileExW",
+    }
 
     def __init__(self, *args, **kwargs):
         Signature.__init__(self, *args, **kwargs)
+        self.seen = set()
 
-        self.safe_indicators = (
+        self.safe_indicators = {
             "arc.exe",
             "brave.exe",
             "centbrowser.exe",
@@ -39,6 +51,7 @@ class CookiesStealer(Signature):
             "dragon.exe",
             "iridium.exe",
             "msedge.exe",
+            "msedgewebview2.exe",
             "opera.exe",
             "opera_gx.exe",
             "slimjet.exe",
@@ -53,69 +66,81 @@ class CookiesStealer(Signature):
             "excel.exe",
             "winword.exe",
             "iexplore.exe",
-        )
-
-    def run(self):
-        target = self.results.get("target", {}).get("file", {})
-        target_name = target.get("name", "").lower()
-
-        if target_name in self.safe_indicators:
-            return False
+        }
 
         indicators = (
             # Google Chrome and Chromium
-            r".*\\Chromium\\User Data\\.*\\Cookies$",
-            r".*\\Google\\Chrome\\User Data\\.*\\Cookies$",
-            r".*\\Google\\Chrome Beta\\User Data\\.*\\Cookies$",
-            r".*\\Google\\Chrome Dev\\User Data\\.*\\Cookies$",
-            r".*\\Google\\Chrome SxS\\User Data\\.*\\Cookies$",
+            r"Chromium\\User Data\\.*\\Cookies$",
+            r"Google\\Chrome\\User Data\\.*\\Cookies$",
+            r"Google\\Chrome Beta\\User Data\\.*\\Cookies$",
+            r"Google\\Chrome Dev\\User Data\\.*\\Cookies$",
+            r"Google\\Chrome SxS\\User Data\\.*\\Cookies$",
 
             # MS Edge
-            r".*\\Microsoft\\Edge\\User Data\\.*\\Cookies$",
-            r".*\\Microsoft\\Edge Beta\\User Data\\.*\\Cookies$",
-            r".*\\Microsoft\\Edge Dev\\User Data\\.*\\Cookies$",
-            r".*\\Microsoft\\Edge SxS\\User Data\\.*\\Cookies$",
-            r".*\\Packages\\.*MicrosoftEdge.*\\AC\\.*\\Cookies$",
+            r"Microsoft\\Edge\\User Data\\.*\\Cookies$",
+            r"Microsoft\\Edge Beta\\User Data\\.*\\Cookies$",
+            r"Microsoft\\Edge Dev\\User Data\\.*\\Cookies$",
+            r"Microsoft\\Edge SxS\\User Data\\.*\\Cookies$",
+            r"Packages\\.*MicrosoftEdge.*\\AC\\.*\\Cookies$",
 
             # Mozilla Firefox et al
-            r".*\\Mozilla\\Firefox\\Profiles\\.*\\cookies\.sqlite$",
-            r".*\\Waterfox\\Profiles\\.*\\cookies\.sqlite$",
-            r".*\\LibreWolf\\Profiles\\.*\\cookies\.sqlite$",
-            r".*\\Pale Moon\\Profiles\\.*\\cookies\.sqlite$",
+            r"Mozilla\\Firefox\\Profiles\\.*\\cookies\.sqlite$",
+            r"Waterfox\\Profiles\\.*\\cookies\.sqlite$",
+            r"LibreWolf\\Profiles\\.*\\cookies\.sqlite$",
+            r"Pale Moon\\Profiles\\.*\\cookies\.sqlite$",
 
             # Brave
-            r".*\\Brave-Browser\\User Data\\.*\\Cookies$",
-            r".*\\Brave-Browser-Beta\\User Data\\.*\\Cookies$",
-            r".*\\Brave-Browser-Nightly\\User Data\\.*\\Cookies$",
+            r"Brave-Browser\\User Data\\.*\\Cookies$",
+            r"Brave-Browser-Beta\\User Data\\.*\\Cookies$",
+            r"Brave-Browser-Nightly\\User Data\\.*\\Cookies$",
 
             # Opera
-            r".*\\Opera Software\\Opera Stable\\Cookies$",
-            r".*\\Opera Software\\Opera GX Stable\\Cookies$",
-            r".*\\Opera Software\\Opera Beta\\Cookies$",
-            r".*\\Opera Software\\Opera Developer\\Cookies$",
+            r"Opera Software\\Opera Stable\\Cookies$",
+            r"Opera Software\\Opera GX Stable\\Cookies$",
+            r"Opera Software\\Opera Beta\\Cookies$",
+            r"Opera Software\\Opera Developer\\Cookies$",
 
             # Other Chromium-derived browsers
-            r".*\\Vivaldi\\User Data\\.*\\Cookies$",
-            r".*\\Arc\\User Data\\.*\\Cookies$",
-            r".*\\Thorium\\User Data\\.*\\Cookies$",
-            r".*\\Iridium\\User Data\\.*\\Cookies$",
-            r".*\\CentBrowser\\User Data\\.*\\Cookies$",
-            r".*\\Slimjet\\User Data\\.*\\Cookies$",
-            r".*\\Comodo\\Dragon\\User Data\\.*\\Cookies$",
-            r".*\\Yandex\\YandexBrowser\\User Data\\.*\\Cookies$",
-            r".*\\UCBrowser\\User Data_i18n\\.*\\Cookies(?:\.\d+)?$",
+            r"Vivaldi\\User Data\\.*\\Cookies$",
+            r"Arc\\User Data\\.*\\Cookies$",
+            r"Thorium\\User Data\\.*\\Cookies$",
+            r"Iridium\\User Data\\.*\\Cookies$",
+            r"CentBrowser\\User Data\\.*\\Cookies$",
+            r"Slimjet\\User Data\\.*\\Cookies$",
+            r"Comodo\\Dragon\\User Data\\.*\\Cookies$",
+            r"Yandex\\YandexBrowser\\User Data\\.*\\Cookies$",
+            r"UCBrowser\\User Data_i18n\\.*\\Cookies(?:\.\d+)?$",
 
             # Safari and legacy Windows / Internet Explorer stores
-            r".*\\Apple Computer\\Safari\\Cookies\\Cookies\.binarycookies$",
-            r".*\\Microsoft\\Windows\\INetCookies$",
-            r".*\\Microsoft\\Windows\\Cookies$",
+            r"Apple Computer\\Safari\\Cookies\\Cookies\.binarycookies$",
+            r"Microsoft\\Windows\\INetCookies$",
+            r"Microsoft\\Windows\\Cookies$",
         )
 
-        pattern = r"(?i)(%s)" % "|".join(indicators)
-        matches = self.check_file(pattern=pattern, regex=True, all=True)
+        self.pattern = re.compile(r".*\\(?:%s)" % "|".join(indicators), re.I)
 
-        if matches:
-            self.data.extend([{"file": match} for match in matches])
+    def on_call(self, call, process):
+        pname = (process.get("process_name") or "").lower()
+        if pname in self.safe_indicators:
+            return None
 
-        return bool(matches)
+        filename = (
+            self.get_argument(call, "FileName")
+            or self.get_argument(call, "HandleName")
+            or self.get_argument(call, "ExistingFileName")
+        )
+        if not filename or not self.pattern.match(filename):
+            return None
+
+        key = (process.get("process_id"), filename.lower())
+        if key not in self.seen:
+            self.seen.add(key)
+            self.add_match(process, "file", filename)
+            if self.pid:
+                self.mark_call()
+
+        return None
+
+    def on_complete(self):
+        return self.has_matches()
 

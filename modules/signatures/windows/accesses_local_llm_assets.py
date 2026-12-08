@@ -15,8 +15,6 @@
 
 from lib.cuckoo.common.abstracts import Signature
 
-from modules.signatures.utils import re
-
 
 class AccessesLocalLLMAssets(Signature):
     name = "accesses_local_llm_assets"
