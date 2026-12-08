@@ -30,29 +30,40 @@ class BrowserDpapiAccess(Signature):
 
     filter_apinames = set(
         [
+            "NtCreateFile",
+            "NtOpenFile",
             "NtReadFile",
             "NtQueryAttributesFile",
             "CopyFileA",
             "CopyFileW",
             "CopyFileExW",
-            "CreateFileA",
-            "CreateFileW",
             "CryptUnprotectData",
         ]
     )
 
     browser_processes = set(
         [
+            "arc.exe",
             "brave.exe",
+            "centbrowser.exe",
             "chrome.exe",
             "chromium.exe",
+            "dragon.exe",
             "elevation_service.exe",
             "firefox.exe",
+            "iridium.exe",
+            "librewolf.exe",
             "msedge.exe",
             "msedgewebview2.exe",
             "opera.exe",
             "opera_gx.exe",
+            "palemoon.exe",
+            "qqbrowser.exe",
+            "slimjet.exe",
+            "sogouexplorer.exe",
+            "thorium.exe",
             "vivaldi.exe",
+            "waterfox.exe",
             "yandex.exe",
         ]
     )
