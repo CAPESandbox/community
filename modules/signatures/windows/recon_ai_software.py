@@ -35,7 +35,7 @@ class AiSoftwareDiscovery(Signature):
         Signature.__init__(self, *args, **kwargs)
 
         self.ai_software_pattern = re.compile(
-            r"(?:^|\s)[/-](ollama|vllm|langchain|llama_index|mlflow)\b",
+            r"(?:^|[\s/\\=:,\"'-])(ollama|vllm|langchain|llama_index|mlflow)\b",
             re.I,
         )
 

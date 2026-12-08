@@ -252,13 +252,13 @@ meta:
 	tlp = "CLEAR"
     
 strings:
-	$ = "RijndaelManaged()"
-	$ = "rijndael.Mode"
-	$ = "rijndael.Padding"
-	$ = "rijndael.KeySize"
-	$ = "rijndael.BlockSize"
-	$ = "rijndael.IV"
-	$ = "rijndael.Key"
+	$ = "RijndaelManaged()" ascii wide nocase
+	$ = "rijndael.Mode" ascii wide nocase
+	$ = "rijndael.Padding" ascii wide nocase
+	$ = "rijndael.KeySize" ascii wide nocase
+	$ = "rijndael.BlockSize" ascii wide nocase
+	$ = "rijndael.IV" ascii wide nocase
+	$ = "rijndael.Key" ascii wide nocase
 condition:
 	isLNK and any of them
 }

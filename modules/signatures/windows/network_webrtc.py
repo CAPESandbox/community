@@ -78,20 +78,21 @@ def value_to_bytes(value):
         except (SyntaxError, ValueError):
             pass
 
-    # Handle a pure hexadecimal buffer, with or without separators.
-    hex_value = re.sub(r"[^0-9a-fA-F]", "", value)
-    if len(hex_value) >= 8 and len(hex_value) % 2 == 0:
-        try:
-            return bytes.fromhex(hex_value)
-        except ValueError:
-            pass
-
     # Handle escaped monitor output such as "\\x00\\x01\\x00\\x08".
     if "\\x" in value:
         try:
             return value.encode("utf-8").decode("unicode_escape").encode("latin-1")
         except (UnicodeDecodeError, UnicodeEncodeError):
             pass
+
+    # Handle a pure hexadecimal buffer, with or without separators.
+    if re.fullmatch(r"[0-9a-fA-F\s:,-]+", value):
+        hex_value = re.sub(r"[^0-9a-fA-F]", "", value)
+        if len(hex_value) >= 8 and len(hex_value) % 2 == 0:
+            try:
+                return bytes.fromhex(hex_value)
+            except ValueError:
+                pass
 
     try:
         return value.encode("latin-1")
@@ -144,7 +145,7 @@ class NetworkStunTurn(Signature):
         "closesocket",
     }
 
-    SOCKET_ARGUMENTS = ("s", "Socket", "sSocket", "hSocket")
+    SOCKET_ARGUMENTS = ("socket", "Socket", "s", "sSocket", "hSocket")
     DESTINATION_ARGUMENTS = (
         "to",
         "name",
@@ -154,8 +155,10 @@ class NetworkStunTurn(Signature):
         "SocketAddress",
     )
     BUFFER_ARGUMENTS = (
-        "buf",
+        "buffer",
         "Buffer",
+        "SendBuffer",
+        "buf",
         "lpBuffer",
         "lpBuffers",
         "data",
@@ -185,6 +188,10 @@ class NetworkStunTurn(Signature):
         return self._argument(call, self.SOCKET_ARGUMENTS)
 
     def _destination(self, call):
+        ip = self._argument(call, ("ip", "IP"))
+        port = self._argument(call, ("port", "Port"))
+        if ip:
+            return f"{ip}:{port}" if port else ip
         return self._argument(call, self.DESTINATION_ARGUMENTS)
 
     def _buffers(self, call):
@@ -741,7 +748,7 @@ class NetworkWebSocket(Signature):
             "HttpAddRequestHeadersW",
             "WinHttpAddRequestHeaders",
         ):
-            request_handle = self._argument(call, ("InternetHandle", "hRequest"))
+            request_handle = self._argument(call, ("RequestHandle", "InternetHandle", "hRequest"))
             request_key = self._handle_key(process, request_handle)
             headers = self._argument(call, ("Headers", "lpszHeaders", "pwszHeaders"))
 
@@ -754,16 +761,16 @@ class NetworkWebSocket(Signature):
             "HttpSendRequestW",
             "WinHttpSendRequest",
         ):
-            request_handle = self._argument(call, ("InternetHandle", "hRequest"))
+            request_handle = self._argument(call, ("RequestHandle", "InternetHandle", "hRequest"))
             request_key = self._handle_key(process, request_handle)
             headers = self._argument(call, ("Headers", "lpszHeaders", "pwszHeaders"))
 
             self._add_headers(request_key, headers)
 
-            # WinINet has no equivalent of WinHttpWebSocketCompleteUpgrade.
-            # A WebSocket Upgrade request therefore remains unconfirmed.
-            if api.startswith("HttpSendRequest"):
-                self._record_websocket(request_key, api, process, confirmed=False)
+            # WinINet has no equivalent of WinHttpWebSocketCompleteUpgrade, and
+            # Capemon may not hook WinHttpWebSocketCompleteUpgrade yet. Record
+            # unconfirmed WebSocket Upgrade requests when headers indicate WS.
+            self._record_websocket(request_key, api, process, confirmed=False)
 
             return None
 

@@ -32,8 +32,6 @@ class ImageProcessingHarvesting(Signature):
     filter_apinames = {
         "LdrLoadDll",
         "LdrGetProcedureAddress",
-        "NtOpenFile",
-        "NtCreateFile",
         "NtReadFile",
         "GdipCreateBitmapFromFile",
         "GdipCreateBitmapFromFileICM",

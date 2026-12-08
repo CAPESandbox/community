@@ -25,7 +25,7 @@ class WindowsRecoveryResetConfig(Signature):
     authors = ["bartblaze"]
     minimum = "1.2"
     evented = True
-    ttps = ["T1053.005"]
+    ttps = ["T1542"]
     references = [
         "https://www.withsecure.com/en/resources-hub/w-labs/weevilproxy/",
     ]
@@ -40,6 +40,7 @@ class WindowsRecoveryResetConfig(Signature):
             "MoveFileExW",
             "MoveFileWithProgressA",
             "MoveFileWithProgressW",
+            "MoveFileWithProgressTransactedW",
         ]
     )
 
@@ -61,6 +62,7 @@ class WindowsRecoveryResetConfig(Signature):
             "MoveFileExW",
             "MoveFileWithProgressA",
             "MoveFileWithProgressW",
+            "MoveFileWithProgressTransactedW",
         ):
             filename = self.get_argument(call, "NewFileName")
             return set([filename]) if filename else set()

@@ -138,6 +138,16 @@ class BrowserLocalTlsInterception(Signature):
         )
 
     @staticmethod
+    def _root_cert_registry_write(registry_values):
+        registry_data = " ".join(registry_values).lower()
+
+        return (
+            "\\software\\microsoft\\systemcertificates\\root\\certificates\\" in registry_data
+            or "\\software\\microsoft\\systemcertificates\\authroot\\certificates\\" in registry_data
+            or "\\software\\microsoft\\enterprisecertificates\\root\\certificates\\" in registry_data
+        )
+
+    @staticmethod
     def _proxy_configuration_values(registry_values):
         registry_data = " ".join(registry_values).lower()
 
@@ -228,6 +238,10 @@ class BrowserLocalTlsInterception(Signature):
 
         if api in self.registry_apis:
             registry_values = self._get_registry_details(call)
+
+            if self._root_cert_registry_write(registry_values):
+                self.certificate_processes.add(pid)
+                self.certificate_apis_seen.setdefault(pid, set()).add(api)
 
             proxy_values = self._proxy_configuration_values(registry_values)
             if proxy_values:

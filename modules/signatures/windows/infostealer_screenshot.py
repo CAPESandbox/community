@@ -200,25 +200,33 @@ class CapturesScreenshot(Signature):
     def on_complete(self):
         screen_capture = self.bitblt_srccopy and self.bitmap_processed
 
-        disk_capture = (
-            screen_capture
-            and self.savesc_disk
-            and bool(self.written_images)
-        )
+        disk_capture = screen_capture and self.savesc_disk and bool(self.written_images)
 
-        memory_capture = (
-            screen_capture
-            and self.savesc_mem
-        )
+        memory_capture = screen_capture and self.savesc_mem
 
-        if not disk_capture and not memory_capture:
+        # Fallback for Capemon versions without direct BitBlt/GDI+ hooks:
+        # match dynamic GDI+ screenshot API resolution paired with image creation/write.
+        resolved_bitmap = bool(
+            self.resolved_gdiplus_apis & {"gdipcreatebitmapfromhbitmap", "gdipcreatebitmapfromscan0"}
+        )
+        fallback_disk = (
+            resolved_bitmap
+            and "gdipsaveimagetofile" in self.resolved_gdiplus_apis
+            and bool(self.written_images or self.created_image_files)
+        )
+        fallback_memory = resolved_bitmap and "gdipsaveimagetostream" in self.resolved_gdiplus_apis
+
+        saved_to_disk = disk_capture or fallback_disk
+        saved_to_memory = memory_capture or fallback_memory
+
+        if not saved_to_disk and not saved_to_memory:
             return False
 
         self.data.append(
             {
                 "screen_capture": True,
-                "saved_to_disk": disk_capture,
-                "saved_to_memory": memory_capture,
+                "saved_to_disk": saved_to_disk,
+                "saved_to_memory": saved_to_memory,
             }
         )
 

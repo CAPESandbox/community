@@ -20,7 +20,7 @@ class Fingerprint(Signature):
     name = "recon_fingerprint"
     description = "Collects information to fingerprint the system"
     severity = 3
-    confidence = 90
+    confidence = 75
     categories = ["discovery"]
     authors = ["nex", "Optiv", "bartblaze"]
     minimum = "1.2"
@@ -35,6 +35,9 @@ class Fingerprint(Signature):
             r".*\\Microsoft\\Internet Explorer\\Registration\\ProductId$",
             r".*\\Microsoft\\Cryptography\\MachineGuid$",
             r".*\\HARDWARE\\DESCRIPTION\\System\\SystemBIOSDate$",
+        )
+
+        os_version_indicators = (
             r".*\\Microsoft\\Windows NT\\CurrentVersion\\InstallDate$",
             r".*\\Microsoft\\Windows NT\\CurrentVersion\\BuildLabEx$",
             r".*\\Microsoft\\Windows NT\\CurrentVersion\\EditionID$",
@@ -49,5 +52,16 @@ class Fingerprint(Signature):
             if match:
                 self.data.append({"regkey": match})
                 return True
+
+        os_matches = []
+        for indicator in os_version_indicators:
+            match = self.check_read_key(pattern=indicator, regex=True)
+            if match:
+                os_matches.append(match)
+
+        if len(os_matches) >= 4:
+            for match in os_matches:
+                self.data.append({"regkey": match})
+            return True
 
         return False
