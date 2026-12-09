@@ -109,10 +109,7 @@ class WindowsSetupAutounattend(Signature):
             if autounattend_match:
                 drive = autounattend_match.group(1).lower()
 
-                if (
-                    drive in self.boot_wim_drives
-                    and self.boot_wim_drives[drive] < self.event_count
-                ):
+                if drive in self.boot_wim_drives and self.boot_wim_drives[drive] < self.event_count:
                     self.autounattend_drives.setdefault(drive, self.event_count)
                     self.autounattend_matches.setdefault(drive, set()).add(filename)
 
@@ -134,4 +131,3 @@ class WindowsSetupAutounattend(Signature):
                 self.data.append({"autounattend": filename})
 
         return True
-

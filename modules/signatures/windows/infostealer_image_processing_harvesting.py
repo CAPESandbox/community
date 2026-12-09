@@ -21,8 +21,8 @@ from modules.signatures.utils import re
 class ImageProcessingHarvesting(Signature):
     name = "image_processing_harvesting"
     description = "Reads multiple user image files and processes them through GDI+, potentially for sensitive-data harvesting"
-    severity = 1 # needs capemon PR and testing
-    confidence = 10 # needs capemon PR and testing
+    severity = 1  # needs capemon PR and testing
+    confidence = 10  # needs capemon PR and testing
     categories = ["collection", "discovery", "infostealer"]
     authors = ["bartblaze"]
     minimum = "1.3"
@@ -86,10 +86,7 @@ class ImageProcessingHarvesting(Signature):
 
         filepath = filepath.lower()
 
-        return (
-            filepath.endswith(self.IMAGE_EXTS)
-            and self.user_image_path.match(filepath) is not None
-        )
+        return filepath.endswith(self.IMAGE_EXTS) and self.user_image_path.match(filepath) is not None
 
     def _track_image(self, filepath):
         if not self._is_target_image(filepath):
@@ -187,4 +184,3 @@ class ImageProcessingHarvesting(Signature):
             return True
 
         return False
-

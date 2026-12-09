@@ -93,4 +93,3 @@ class WindowsRecoveryResetConfig(Signature):
             self.data.append({"file": filename})
 
         return True
-

@@ -40,8 +40,7 @@ class CryptominingStratumCommand(Signature):
         monero_base58 = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz"
 
         extended_xmr_address_re = re.compile(
-            r"(?i:(?:^|\s)(?:-u|--user|--wallet)(?:=|\s+))"
-            r"(?:[48][%s]{94}|4[%s]{105})" % (monero_base58, monero_base58),
+            r"(?i:(?:^|\s)(?:-u|--user|--wallet)(?:=|\s+))" r"(?:[48][%s]{94}|4[%s]{105})" % (monero_base58, monero_base58),
         )
 
         extended_stratum_re = re.compile(
@@ -66,16 +65,11 @@ class CryptominingStratumCommand(Signature):
         for cmdline in self.results.get("behavior", {}).get("summary", {}).get("executed_commands", []):
             cmdline_lower = cmdline.lower()
 
-            legacy_match = re.search(xmr_address_re, cmdline) or any(
-                xmr_string in cmdline_lower for xmr_string in xmr_strings
-            )
+            legacy_match = re.search(xmr_address_re, cmdline) or any(xmr_string in cmdline_lower for xmr_string in xmr_strings)
 
             extended_match = (
                 extended_xmr_address_re.search(cmdline)
-                or (
-                    extended_stratum_re.search(cmdline)
-                    and (miner_re.search(cmdline) or pool_argument_re.search(cmdline))
-                )
+                or (extended_stratum_re.search(cmdline) and (miner_re.search(cmdline) or pool_argument_re.search(cmdline)))
                 or (miner_re.search(cmdline) and pool_argument_re.search(cmdline))
             )
 
@@ -84,4 +78,3 @@ class CryptominingStratumCommand(Signature):
                 ret = True
 
         return ret
-

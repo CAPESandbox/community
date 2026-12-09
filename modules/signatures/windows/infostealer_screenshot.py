@@ -66,16 +66,10 @@ class CapturesScreenshot(Signature):
             return 0
 
     def _is_write_or_create_intent(self, call):
-        desired_access = str(
-            self.get_argument(call, "DesiredAccess")
-            or self.get_argument(call, "Access")
-            or ""
-        ).lower()
+        desired_access = str(self.get_argument(call, "DesiredAccess") or self.get_argument(call, "Access") or "").lower()
 
         create_disposition = str(
-            self.get_argument(call, "CreateDisposition")
-            or self.get_argument(call, "Disposition")
-            or ""
+            self.get_argument(call, "CreateDisposition") or self.get_argument(call, "Disposition") or ""
         ).lower()
 
         desired_access_value = self._integer_value(desired_access)
@@ -206,9 +200,7 @@ class CapturesScreenshot(Signature):
 
         # Fallback for Capemon versions without direct BitBlt/GDI+ hooks:
         # match dynamic GDI+ screenshot API resolution paired with image creation/write.
-        resolved_bitmap = bool(
-            self.resolved_gdiplus_apis & {"gdipcreatebitmapfromhbitmap", "gdipcreatebitmapfromscan0"}
-        )
+        resolved_bitmap = bool(self.resolved_gdiplus_apis & {"gdipcreatebitmapfromhbitmap", "gdipcreatebitmapfromscan0"})
         fallback_disk = (
             resolved_bitmap
             and "gdipsaveimagetofile" in self.resolved_gdiplus_apis
@@ -248,4 +240,3 @@ class CapturesScreenshot(Signature):
             self.data.append({"screenshot_file": filename})
 
         return True
-

@@ -87,4 +87,3 @@ class BitcoinWallet(Signature):
                 self.weight += len(file_matches)
 
         return found_match
-

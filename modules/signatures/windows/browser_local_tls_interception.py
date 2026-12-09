@@ -290,4 +290,3 @@ class BrowserLocalTlsInterception(Signature):
                 )
 
         return ret
-

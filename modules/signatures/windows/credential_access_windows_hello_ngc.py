@@ -81,10 +81,8 @@ class WindowsHelloNgcAccess(Signature):
         filename = filename.lower()
 
         return (
-            "\\windows\\serviceprofiles\\localservice\\appdata\\local\\microsoft\\ngc\\"
-            in filename
-            or "\\windows\\serviceprofiles\\localservice\\appdata\\local\\microsoft\\ngcctnr\\"
-            in filename
+            "\\windows\\serviceprofiles\\localservice\\appdata\\local\\microsoft\\ngc\\" in filename
+            or "\\windows\\serviceprofiles\\localservice\\appdata\\local\\microsoft\\ngcctnr\\" in filename
         )
 
     def on_call(self, call, process):
@@ -131,4 +129,3 @@ class WindowsHelloNgcAccess(Signature):
                 )
 
         return ret
-

@@ -21,7 +21,7 @@ from modules.signatures.utils import re
 class TamperChromiumBrowserExtension(Signature):
     name = "tamper_chromium_browser_extension"
     description = "Non-browser process modifies Chromium extension source files"
-    severity = 1 # experimental
+    severity = 1  # experimental
     confidence = 50
     categories = ["browser", "credential_access"]
     authors = ["bartblaze"]
@@ -119,4 +119,3 @@ class TamperChromiumBrowserExtension(Signature):
             self.data.append({"modified_extension_file": filename})
 
         return True
-

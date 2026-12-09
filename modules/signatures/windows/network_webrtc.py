@@ -19,7 +19,6 @@ import re
 
 from lib.cuckoo.common.abstracts import Signature
 
-
 STUN_MAGIC_COOKIE = b"\x21\x12\xa4\x42"
 INTERNET_FLAG_SECURE = 0x00800000
 
@@ -791,4 +790,3 @@ class NetworkWebSocket(Signature):
             self.data.append(websocket)
 
         return bool(self.websockets)
-

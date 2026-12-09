@@ -21,7 +21,7 @@ from lib.cuckoo.common.abstracts import Signature
 class AiSoftwareDiscovery(Signature):
     name = "recon_ai_software"
     description = "Searches for installed AI or machine-learning software"
-    severity = 1 # low severity, could be increased if often seen ITW
+    severity = 1  # low severity, could be increased if often seen ITW
     confidence = 50
     categories = ["discovery"]
     authors = ["bartblaze"]
@@ -59,4 +59,3 @@ class AiSoftwareDiscovery(Signature):
             )
 
         return bool(found_matches)
-

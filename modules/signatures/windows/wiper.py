@@ -414,10 +414,7 @@ class TransientKernelDriver(Signature):
                     self.mark_call()
 
         elif call["api"] == "NtUnloadDriver":
-            svc_name = self._service_name(
-                self.get_argument(call, "DriverServiceName")
-                or self.get_argument(call, "lpDriverName")
-            )
+            svc_name = self._service_name(self.get_argument(call, "DriverServiceName") or self.get_argument(call, "lpDriverName"))
             if svc_name in self.installed_drivers:
                 self.unloaded_drivers.add(svc_name)
                 if self.pid:
