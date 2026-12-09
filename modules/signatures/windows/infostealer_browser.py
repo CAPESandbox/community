@@ -24,7 +24,7 @@ class BrowserStealer(Signature):
     severity = 3
     confidence = 30
     categories = ["infostealer"]
-    authors = ["nex", "Optiv"]
+    authors = ["bartblaze", "nex", "Optiv"]
     minimum = "1.2"
     evented = True
     ttps = ["T1081", "T1503"]  # MITRE v6
@@ -76,6 +76,25 @@ class BrowserStealer(Signature):
             re.compile(r".*\\Application\\User Data\\Comodo\\Dragon\\.*", re.I),
             re.compile(r".*\\AppData\\Local\\Comodo\\Dragon\\.*", re.I),
             re.compile(r".*\\BraveSoftware\\Brave-Browser\\User Data\\Default\\.*", re.I),
+            re.compile(r".*\\AppData\\Local\\7Star\\7Star\\User Data\\Default\\.*", re.I),
+            re.compile(r".*\\AppData\\Local\\Amigo\\User Data\\Default\\.*", re.I),
+            re.compile(r".*\\AppData\\Local\\CentBrowser\\User Data\\Default\\.*", re.I),
+            re.compile(r".*\\AppData\\Local\\Chedot\\User Data\\Default\\.*", re.I),
+            re.compile(r".*\\AppData\\Local\\Google\\Chrome Beta\\User Data\\Default\\.*", re.I),
+            re.compile(r".*\\AppData\\Local\\Google\\Chrome SxS\\User Data\\Default\\.*", re.I),
+            re.compile(r".*\\AppData\\Local\\CocCoc\\Browser\\User Data\\Default\\.*", re.I),
+            re.compile(r".*\\AppData\\Local\\Elements Browser\\User Data\\Default\\.*", re.I),
+            re.compile(r".*\\AppData\\Local\\DCBrowser\\User Data\\Default\\.*", re.I),
+            re.compile(r".*\\AppData\\Local\\Epic Privacy Browser\\User Data\\Default\\.*", re.I),
+            re.compile(r".*\\AppData\\Local\\Kometa\\User Data\\Default\\.*", re.I),
+            re.compile(r".*\\AppData\\Roaming\\Opera Software\\Opera GX Stable\\.*", re.I),
+            re.compile(r".*\\AppData\\Local\\Opera Software\\Opera Neon\\User Data\\Default\\.*", re.I),
+            re.compile(r".*\\AppData\\Local\\Orbitum\\User Data\\Default\\.*", re.I),
+            re.compile(r".*\\AppData\\Local\\Tencent\\QQBrowser\\User Data\\Default\\.*", re.I),
+            re.compile(r".*\\AppData\\Roaming\\SogouExplorer\\Webkit\\User Data\\Default\\.*", re.I),
+            re.compile(r".*\\AppData\\Local\\Sputnik\\Sputnik\\User Data\\Default\\.*", re.I),
+            re.compile(r".*\\AppData\\Local\\uCozMedia\\Uran\\User Data\\Default\\.*", re.I),
+            re.compile(r".*\\AppData\\Local\\Vivaldi\\User Data\\Default\\.*", re.I),
             # Opera
             re.compile(r".*\\Application\\User Data\\Opera\\.*", re.I),
             re.compile(r".*\\AppData\\Roaming\\Opera\\Opera\\.*", re.I),
@@ -124,3 +143,4 @@ class BrowserStealer(Signature):
                 self.data.append({"file": file})
             return self.saw_stealer
         return False
+
