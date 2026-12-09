@@ -785,8 +785,8 @@ class Suspicious_TLD(Signature):
                         self.data.append({"domain": tld_match})
 
         return len(self.data) > 0
-        
-        
+
+
 class NetworkDNSLLMAPI(Signature):
     name = "network_dns_llm_api"
     description = "Generates DNS query to Large Language Model (LLM) API endpoint"
@@ -821,4 +821,3 @@ class NetworkDNSLLMAPI(Signature):
                 self.data.append({"domain": match})
 
         return bool(self.data)
-        

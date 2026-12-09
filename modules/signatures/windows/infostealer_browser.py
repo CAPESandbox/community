@@ -143,4 +143,3 @@ class BrowserStealer(Signature):
                 self.data.append({"file": file})
             return self.saw_stealer
         return False
-

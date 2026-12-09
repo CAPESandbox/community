@@ -31,13 +31,11 @@ class AccessesLocalLLMAssets(Signature):
             r".*\.gguf$",
             r".*\.ggml$",
             r".*\.safetensors$",
-
             # Hugging Face Hub cache directories and model
             r".*\\\.cache\\huggingface\\hub\\.*",
             r".*\\huggingface\\hub\\models--.*",
             r".*\\huggingface\\transformers\\.*",
             r".*\\HF_HOME\\.*",
-
             # Common locations used by local model runners.
             r".*\\\.ollama\\models\\.*",
             r".*\\AppData\\Local\\Ollama\\.*",
@@ -53,4 +51,3 @@ class AccessesLocalLLMAssets(Signature):
             self.data.extend([{"file": match} for match in matches])
 
         return bool(matches)
-

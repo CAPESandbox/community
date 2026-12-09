@@ -194,4 +194,3 @@ class NetworkCyberStrikeAIUserAgent(Signature):
             )
 
         return bool(self.data)
-

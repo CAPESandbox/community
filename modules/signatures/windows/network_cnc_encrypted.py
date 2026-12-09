@@ -1065,8 +1065,8 @@ class NetworkCnCHTTPSServiceInterface(Signature):
         if self.data:
             return True
         return False
-        
-        
+
+
 class NetworkCnCHTTPSLLMAPI(Signature):
     name = "network_cnc_https_llm_api"
     description = "Establishes encrypted HTTPS connection to Large Language Model (LLM) API endpoint"
@@ -1136,8 +1136,8 @@ class NetworkCnCHTTPSLLMAPI(Signature):
         if self.data:
             return True
         return False
-        
-        
+
+
 class NetworkCnCHTTPSARTEXMarker(Signature):
     name = "network_cnc_https_artex_marker"
     description = "ARTEX HTTP request marker detected"
@@ -1183,4 +1183,3 @@ class NetworkCnCHTTPSARTEXMarker(Signature):
                     return True
 
         return None
-        

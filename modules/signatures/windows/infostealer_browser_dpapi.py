@@ -21,7 +21,7 @@ from modules.signatures.utils import re
 class BrowserDpapiAccess(Signature):
     name = "infostealer_browser_dpapi"
     description = "Non-browser process accessed browser credential via DPAPI, likely to steal credentials"
-    severity = 1 # experimental, should catch things such as SharpChrome, DonPAPI, etc.
+    severity = 1  # experimental, should catch things such as SharpChrome, DonPAPI, etc.
     categories = ["infostealer"]
     authors = ["bartblaze"]
     minimum = "1.2"
@@ -180,4 +180,3 @@ class BrowserDpapiAccess(Signature):
             return True
 
         return None
-

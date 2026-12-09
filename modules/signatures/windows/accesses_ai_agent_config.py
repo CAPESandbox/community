@@ -35,32 +35,27 @@ class AccessesAIAgentConfig(Signature):
             r".*\\AppData\\Roaming\\Claude\\.*",
             r".*\\AppData\\Local\\Anthropic\\Claude\\.*",
             r".*\\claude_desktop_config\.json$",
-
             # Codex
             r".*\\\.codex\\auth\.json$",
             r".*\\\.codex\\config\.toml$",
             r".*\\\.codex\\.*\.json$",
             r".*\\\.codex\\.*\.toml$",
-
             # Gemini
             r".*\\\.gemini\\oauth_creds\.json$",
             r".*\\\.gemini\\settings\.json$",
             r".*\\\.gemini\\.*\.json$",
-
             # Cursor
             r".*\\AppData\\Roaming\\Cursor\\User\\settings\.json$",
             r".*\\AppData\\Roaming\\Cursor\\User\\globalStorage\\state\.vscdb$",
             r".*\\AppData\\Roaming\\Cursor\\User\\globalStorage\\.*",
             r".*\\\.cursor\\mcp\.json$",
             r".*\\\.cursor\\.*\.json$",
-
             # Windsurf / Codeium
             r".*\\AppData\\Roaming\\Windsurf\\User\\settings\.json$",
             r".*\\AppData\\Roaming\\Windsurf\\User\\globalStorage\\state\.vscdb$",
             r".*\\AppData\\Roaming\\Windsurf\\User\\globalStorage\\.*",
             r".*\\\.codeium\\.*",
             r".*\\\.windsurf\\.*",
-
             # Cline, Roo Code, Kilo Code, Continue, and OpenCode
             r".*\\\.cline\\.*",
             r".*\\\.roo\\.*",
@@ -70,7 +65,6 @@ class AccessesAIAgentConfig(Signature):
             r".*\\\.continue\\.*",
             r".*\\\.config\\opencode\\.*",
             r".*\\AppData\\Roaming\\opencode\\.*",
-
             # Aider and common local AI tooling (e.g. OLLAMA)
             r".*\\\.aider\.conf\.yml$",
             r".*\\\.aider\.conf\.yaml$",
@@ -78,7 +72,6 @@ class AccessesAIAgentConfig(Signature):
             r".*\\\.ollama\\.*",
             r".*\\\.lmstudio\\.*",
             r".*\\AppData\\Roaming\\LM Studio\\.*",
-
             # MCP config files, these may FP, to finetune if needed
             r".*\\mcp_settings\.json$",
             r".*\\mcp_config\.(json|yaml|yml)$",
@@ -91,4 +84,3 @@ class AccessesAIAgentConfig(Signature):
             self.data.extend([{"file": match} for match in matches])
 
         return bool(matches)
-

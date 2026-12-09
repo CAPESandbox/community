@@ -75,31 +75,26 @@ class CookiesStealer(Signature):
             r"Google\\Chrome Beta\\User Data\\.*\\Cookies$",
             r"Google\\Chrome Dev\\User Data\\.*\\Cookies$",
             r"Google\\Chrome SxS\\User Data\\.*\\Cookies$",
-
             # MS Edge
             r"Microsoft\\Edge\\User Data\\.*\\Cookies$",
             r"Microsoft\\Edge Beta\\User Data\\.*\\Cookies$",
             r"Microsoft\\Edge Dev\\User Data\\.*\\Cookies$",
             r"Microsoft\\Edge SxS\\User Data\\.*\\Cookies$",
             r"Packages\\.*MicrosoftEdge.*\\AC\\.*\\Cookies$",
-
             # Mozilla Firefox et al
             r"Mozilla\\Firefox\\Profiles\\.*\\cookies\.sqlite$",
             r"Waterfox\\Profiles\\.*\\cookies\.sqlite$",
             r"LibreWolf\\Profiles\\.*\\cookies\.sqlite$",
             r"Pale Moon\\Profiles\\.*\\cookies\.sqlite$",
-
             # Brave
             r"Brave-Browser\\User Data\\.*\\Cookies$",
             r"Brave-Browser-Beta\\User Data\\.*\\Cookies$",
             r"Brave-Browser-Nightly\\User Data\\.*\\Cookies$",
-
             # Opera
             r"Opera Software\\Opera Stable\\Cookies$",
             r"Opera Software\\Opera GX Stable\\Cookies$",
             r"Opera Software\\Opera Beta\\Cookies$",
             r"Opera Software\\Opera Developer\\Cookies$",
-
             # Other Chromium-derived browsers
             r"Vivaldi\\User Data\\.*\\Cookies$",
             r"Arc\\User Data\\.*\\Cookies$",
@@ -110,7 +105,6 @@ class CookiesStealer(Signature):
             r"Comodo\\Dragon\\User Data\\.*\\Cookies$",
             r"Yandex\\YandexBrowser\\User Data\\.*\\Cookies$",
             r"UCBrowser\\User Data_i18n\\.*\\Cookies(?:\.\d+)?$",
-
             # Safari and legacy Windows / Internet Explorer stores
             r"Apple Computer\\Safari\\Cookies\\Cookies\.binarycookies$",
             r"Microsoft\\Windows\\INetCookies$",
@@ -143,4 +137,3 @@ class CookiesStealer(Signature):
 
     def on_complete(self):
         return self.has_matches()
-
