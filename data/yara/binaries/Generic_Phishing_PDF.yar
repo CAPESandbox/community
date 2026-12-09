@@ -5,7 +5,7 @@ meta:
 	author = "@bartblaze"
 	date = "2019-03"
 	reference = "https://bartblaze.blogspot.com/2019/03/analysing-massive-office-365-phishing.html"
-	tlp = "White"
+	tlp = "CLEAR"
 
 strings:
 	$pdf = {25504446} //%PDF

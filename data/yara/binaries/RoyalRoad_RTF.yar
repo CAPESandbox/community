@@ -5,7 +5,7 @@ meta:
 	author = "@bartblaze"
 	date = "2020-01"
 	reference = "https://nao-sec.org/2020/01/an-overhead-view-of-the-royal-road.html"
-	tlp = "Clear"
+	tlp = "CLEAR"
 
 strings:
 	$rtf = "{\\rt"
