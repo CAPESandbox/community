@@ -69,6 +69,8 @@ class BitcoinWallet(Signature):
             r".*\\Kryptex\\.*",
             r".*\\Ledger Live\\.*",
             r".*\\Monero\\.*",
+            r".*\\Nano\\.*",
+            r".*\\Nault\\.*",
             r".*\\Ravencoin\\.*",
             r".*\\Sparrow\\.*",
             r".*\\Trezor\\.*",
