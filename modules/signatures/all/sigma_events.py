@@ -20,6 +20,8 @@ class SigmaEvents(Signature):
 
     def run(self):
         sigma = self.results.get("sigma", {})
+        if not isinstance(sigma, dict):
+            return False
         detections = sigma.get("detections", [])
 
         if not detections:
@@ -27,7 +29,9 @@ class SigmaEvents(Signature):
 
         max_severity = 1
         all_ttps = set()
-        stats = sigma.get("statistics", {})
+        stats = sigma.get("statistics")
+        if not isinstance(stats, dict):
+            stats = {}
 
         for i, detection in enumerate(detections):
             level = detection.get("level", "unknown")
