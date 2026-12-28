@@ -1,4 +1,5 @@
 import logging
+
 from lib.cuckoo.common.abstracts import Signature
 
 log = logging.getLogger(__name__)
