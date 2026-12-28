@@ -30,8 +30,10 @@ class BinaryTriggeredYARA(Signature):
     def run(self):
         count = 0
 
-        yara_triggered = self.results["target"]["file"]["yara"]
-        if yara_triggered != []:
+        target = self.results.get("target")
+        file_info = target.get("file") if isinstance(target, dict) else None
+        yara_triggered = file_info.get("yara") if isinstance(file_info, dict) else None
+        if isinstance(yara_triggered, list) and yara_triggered:
             for yara in yara_triggered:
                 self.data.append({"Binary triggered YARA rule": yara["name"]})
                 count += 1

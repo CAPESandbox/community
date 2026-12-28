@@ -20,6 +20,8 @@ class SigmaEvents(Signature):
 
     def run(self):
         sigma = self.results.get("sigma", {})
+        if not isinstance(sigma, dict):
+            return False
         detections = sigma.get("detections", [])
 
         if not detections:

@@ -27,6 +27,7 @@ class SimilarityMatch(Signature):
     evented = False
 
     def run(self):
+        self.ret = False
         # Access the similarity section from the generated report
         similarity = self.results.get("similarity")
         if not isinstance(similarity, dict):

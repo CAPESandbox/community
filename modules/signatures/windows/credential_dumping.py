@@ -129,7 +129,10 @@ class RegistryCredentialStoreAccess(Signature):
                 self.data.append({"regkey": match})
                 ret = True
         # Tweak
-        if "PDF" in self.results["target"]["file"].get("type", ""):
+        target = self.results.get("target")
+        file_info = target.get("file") if isinstance(target, dict) else None
+        file_type = file_info.get("type") if isinstance(file_info, dict) else None
+        if isinstance(file_type, str) and "PDF" in file_type:
             self.severity = 1
         return ret
 
