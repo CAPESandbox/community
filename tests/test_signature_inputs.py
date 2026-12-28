@@ -30,6 +30,13 @@ class SignatureInputTests(unittest.TestCase):
         self.assertEqual(len(sig.data), 1)
         sig.results = {}
         self.assertFalse(sig.run())
+        self.assertEqual(sig.data, [])
+
+    def test_sigma_null_statistics(self):
+        detection = {"level": "high", "title": "fixture"}
+        sig = SigmaEvents({"sigma": {"detections": [detection], "statistics": None}})
+        self.assertTrue(sig.run())
+        self.assertEqual(sig.severity, 4)
 
     def test_null_sigma(self):
         self.assertFalse(SigmaEvents({"sigma": None}).run())
@@ -49,6 +56,14 @@ class SignatureInputTests(unittest.TestCase):
         sig = BinaryTriggeredYARA({"target": {"file": {"yara": [{"name": "fixture"}]}}})
         self.assertTrue(sig.run())
         self.assertEqual(sig.data, [{"Binary triggered YARA rule": "fixture"}])
+
+    def test_yara_partial_records(self):
+        for entries in (({"name": "fixture"},), [None, {}, {"name": "fixture"}, {"name": None}]):
+            with self.subTest(entries=entries):
+                sig = BinaryTriggeredYARA({"target": {"file": {"yara": entries}}})
+                self.assertTrue(sig.run())
+                self.assertEqual(sig.data, [{"Binary triggered YARA rule": "fixture"}])
+        self.assertFalse(BinaryTriggeredYARA({"target": {"file": {"yara": [None, {}]}}}).run())
 
     def test_registry_result_without_target(self):
         for match in ("fixture", None):
