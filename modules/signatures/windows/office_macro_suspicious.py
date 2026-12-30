@@ -61,15 +61,15 @@ class OfficeMacroIOC(Signature):
     ttps += ["T1059.005"]  # MITRE v7,8
 
     def run(self):
-        ret = False
-        if self.results.get("target", {}).get("category", "") not in ("url", "pcap"):
-            if self.results.get("target", {}).get("file", {}).get("office", {}).get("Macro", {}).get("Analysis", {}).get("IOCs"):
-                for description, indicator in self.results.get("target", {})["file"]["office"]["Macro"]["Analysis"]["IOCs"]:
-                    for description, indicator in self.results["target"]["office"]["Macro"]["Analysis"]["IOCs"]:
-                        self.data.append({description: indicator})
-                    ret = True
+        target = self.results.get("target", {})
+        if target.get("category") in ("url", "pcap"):
+            return False
 
-        return ret
+        office = target.get("file", {}).get("office", {})
+        indicators = office.get("Macro", {}).get("Analysis", {}).get("IOCs") or []
+        for description, indicator in indicators:
+            self.data.append({description: indicator})
+        return bool(indicators)
 
 
 class OfficeMacroAutoExecution(Signature):
